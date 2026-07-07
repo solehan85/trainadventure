@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd52a">
+<title>Math Train Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--yellow:#ffd52a;--red:#ff4b4b;--blue:#168cff;--green:#35c96f;--purple:#8757ff;--orange:#ff9635;--pink:#ff65ae;--cyan:#37d6e8;--ink:#20304a;--paper:#fffdf4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:#83dcff;overflow-x:hidden}
+button,input{font:inherit}.screen{display:none;min-height:100vh;min-height:100dvh;padding:max(16px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));position:relative;overflow:hidden}.screen.active{display:flex;flex-direction:column}
+.sky{background:linear-gradient(#72d6ff 0 62%,#7bdb6d 62% 75%,#47b954 75%)}
+.cloud{position:absolute;font-size:clamp(38px,12vw,80px);opacity:.9;animation:float 12s linear infinite}.c1{top:8%;left:-20%}.c2{top:18%;left:-30%;animation-delay:-6s}@keyframes float{to{transform:translateX(140vw)}}
+.card{background:rgba(255,255,255,.95);border:4px solid #fff;border-radius:28px;box-shadow:0 10px 0 rgba(35,73,120,.18),0 18px 35px rgba(20,70,110,.18);padding:20px}
+.logo{text-align:center;margin:auto;z-index:2}.logo h1{font-size:clamp(40px,13vw,78px);line-height:.9;margin:8px 0;text-shadow:0 5px 0 #fff,0 9px 0 rgba(0,0,0,.12);color:var(--red)}.logo h1 span{color:var(--blue)}.tag{font-size:clamp(16px,4.5vw,24px);background:var(--yellow);padding:10px 16px;border-radius:999px;display:inline-block}
+.train{font-size:clamp(72px,25vw,150px);animation:trainIn 1.2s cubic-bezier(.2,.8,.2,1) both, bob .8s 1.2s infinite alternate ease-in-out;filter:drop-shadow(0 10px 5px #0003)}@keyframes trainIn{from{transform:translateX(-120vw)}to{transform:translateX(0)}}@keyframes bob{to{transform:translateY(-6px)}}
+.btn{border:0;border-radius:20px;padding:16px 22px;min-height:60px;font-size:clamp(18px,5vw,25px);font-weight:700;color:white;box-shadow:0 7px 0 rgba(0,0,0,.18);cursor:pointer;transition:.12s transform}.btn:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.18)}.primary{background:linear-gradient(#ff6868,var(--red))}.blue{background:linear-gradient(#40a7ff,var(--blue))}.green{background:linear-gradient(#54df89,var(--green))}.purple{background:linear-gradient(#a17dff,var(--purple))}.orange{background:linear-gradient(#ffb253,var(--orange))}.wide{width:min(100%,520px)}
+.center{align-items:center;justify-content:center;gap:18px}.title{font-size:clamp(30px,9vw,52px);margin:4px 0;text-align:center;color:var(--blue);text-shadow:0 3px white}
+.profile-wrap{width:min(100%,650px);z-index:2}.name-input{width:100%;border:4px solid var(--yellow);border-radius:18px;padding:15px;font-size:22px;text-align:center;outline:none}.avatars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.avatar{border:4px solid transparent;background:#eef8ff;border-radius:20px;font-size:40px;padding:8px;min-height:70px}.avatar.selected{border-color:var(--yellow);background:#fff5ad;transform:scale(1.06)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:3}.pill{background:#fff;border-radius:999px;padding:8px 12px;box-shadow:0 4px 0 #0002;font-size:15px}.iconbtn{border:0;background:white;border-radius:50%;width:50px;height:50px;font-size:24px;box-shadow:0 5px 0 #0002}
+.menu-panel{margin:auto;width:min(100%,560px);display:grid;gap:13px;z-index:2}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{text-align:center;background:white;border-radius:18px;padding:10px;box-shadow:0 5px 0 #0002}.stat b{display:block;font-size:24px}
+.map{width:min(100%,650px);margin:12px auto;display:grid;gap:10px;z-index:2}.station{display:flex;align-items:center;gap:12px;border:0;background:#fff;border-radius:22px;padding:12px 16px;text-align:left;box-shadow:0 6px 0 #0002}.station:nth-child(even){margin-left:12%}.station:nth-child(odd){margin-right:12%}.station .emoji{font-size:38px}.station.locked{filter:grayscale(.8);opacity:.7}.station-info{flex:1}.station-info b{font-size:18px}.station-info small{display:block}
+.game-bg{background:linear-gradient(#65d4ff,#c8f5ff 48%,#74d45e 48%)}.hud{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}.progress{height:16px;background:#fff;border-radius:99px;overflow:hidden;border:3px solid #fff}.progress>div{height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange));width:0;transition:.4s}
+.game-main{width:min(100%,650px);margin:auto;display:grid;gap:12px;z-index:2}
+.journey{height:92px;background:linear-gradient(#9ce8ff 0 55%,#7dd36a 55% 73%,#8d6a45 73% 82%,#555 82% 88%,#8d6a45 88%);border:4px solid white;border-radius:22px;position:relative;overflow:hidden;box-shadow:0 6px 0 #0002}
+.journey-scenery{position:absolute;inset:0;font-size:30px;white-space:nowrap;letter-spacing:28px;opacity:.9;animation:sceneryMove 12s linear infinite}
+.journey-train{position:absolute;left:4%;bottom:5px;font-size:55px;transition:left .7s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 5px 2px #0003)}
+@keyframes sceneryMove{to{transform:translateX(-220px)}}
+.collection-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.train-card{background:#eef8ff;border:4px solid transparent;border-radius:20px;padding:12px;text-align:center}.train-card.selected{border-color:var(--yellow);background:#fff7bf}.train-card.locked{filter:grayscale(1);opacity:.55}.train-card .train-emoji{font-size:48px;display:block}.conductor{display:flex;align-items:center;gap:8px}.mascot{font-size:50px}.speech{background:white;padding:10px 14px;border-radius:18px;box-shadow:0 4px 0 #0002}
+.question{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.question h2{font-size:clamp(24px,7vw,38px);margin:4px}.visual{font-size:clamp(38px,11vw,66px);line-height:1.25;max-width:100%;word-break:break-word}.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.answer{min-height:70px;border:0;border-radius:20px;color:white;font-size:clamp(25px,8vw,40px);font-weight:700;box-shadow:0 7px 0 #0003}.answer:nth-child(4n+1){background:var(--red)}.answer:nth-child(4n+2){background:var(--blue)}.answer:nth-child(4n+3){background:var(--green)}.answer:nth-child(4n){background:var(--purple)}.correct{animation:glow .5s 2}@keyframes glow{50%{transform:scale(1.08);box-shadow:0 0 0 8px #fff,0 0 25px #ffe800}}.wrong{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+.modal{position:fixed;inset:0;background:#15304dbb;display:none;place-items:center;padding:18px;z-index:20}.modal.open{display:grid}.modal .card{width:min(100%,500px);display:grid;gap:10px;text-align:center}
+.reward{text-align:center}.big-stars{font-size:55px;letter-spacing:5px}.leader-list{display:grid;gap:8px;max-height:55vh;overflow:auto}.leader-row{display:grid;grid-template-columns:35px 45px 1fr auto;align-items:center;background:#eef8ff;border-radius:14px;padding:8px}.me{outline:4px solid var(--yellow)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#20304a;color:#fff;padding:10px 16px;border-radius:99px;z-index:30;transition:.3s}.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:40;animation:fall 1.8s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.sync{position:fixed;right:8px;bottom:8px;font-size:11px;background:#fff9;padding:5px 8px;border-radius:99px;z-index:10}
+
+.scene{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:10px}
+.object-grid{display:grid;grid-template-columns:repeat(5,minmax(38px,58px));gap:8px;justify-content:center;align-items:center}
+.object-card{font-size:clamp(34px,10vw,56px);animation:popIn .35s both}
+.math-group{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.group-box{background:#eefaff;border:3px solid #bdeaff;border-radius:20px;padding:10px;min-width:90px;display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.operator{font-size:clamp(38px,12vw,66px);font-weight:700;color:var(--red)}
+.number-card{min-width:90px;padding:14px 20px;border-radius:22px;background:var(--yellow);border:5px solid white;box-shadow:0 7px 0 #d7a900;font-size:clamp(48px,15vw,88px);font-weight:700}
+.compare-wrap{display:flex;align-items:flex-end;justify-content:center;gap:22px;min-height:125px}
+.compare-item{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:clamp(45px,13vw,72px)}
+.compare-label{font-size:24px;background:white;border-radius:99px;padding:4px 12px}
+.shape-stage{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap}
+.shape-art{width:90px;height:90px;display:grid;place-items:center;font-size:70px;filter:drop-shadow(0 6px 2px #0002)}
+.pattern-strip{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#f4fbff;border:3px dashed var(--blue);border-radius:20px;padding:12px}
+.pattern-cell{font-size:clamp(34px,10vw,55px);animation:popIn .35s both}.mystery-cell{width:58px;height:58px;display:grid;place-items:center;background:var(--yellow);border-radius:15px;font-size:38px;color:var(--red);font-weight:700}
+.crossed{position:relative;opacity:.35}.crossed:after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:var(--red);font-size:46px;font-weight:700}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ===== FASA 4: MINI-GAME INTERAKTIF ===== */
+.mode-banner{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff8;border:3px solid white;border-radius:16px;padding:7px 10px;font-size:14px;font-weight:700}
+.drag-bank,.drop-zone,.order-track,.carriage-choice{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;width:100%}
+.drag-bank{background:#eefaff;border:3px dashed var(--blue);border-radius:20px;padding:12px;min-height:86px}
+.draggable-item{font-size:clamp(38px,11vw,58px);background:white;border:3px solid #d9efff;border-radius:16px;padding:5px 9px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 5px 0 #0002;transition:.15s}
+.draggable-item.dragging{opacity:.45;transform:scale(.9)}
+.drop-zone{min-height:105px;border:5px dashed var(--orange);background:#fff8cf;border-radius:24px;padding:10px;position:relative}
+.drop-zone:before{content:"🚃 GERABAK";position:absolute;top:-16px;background:var(--orange);color:white;padding:4px 12px;border-radius:99px;font-size:13px}
+.drop-zone.over{transform:scale(1.03);background:#fff2a3}
+.drop-zone .placed{font-size:clamp(34px,10vw,52px)}
+.mini-instruction{font-size:clamp(18px,5vw,25px);font-weight:700;color:var(--purple);margin-bottom:8px}
+.order-track{background:#eee;border-radius:18px;padding:14px;border-bottom:8px double #555}
+.order-car{min-width:62px;min-height:62px;border:0;border-radius:16px;background:var(--yellow);box-shadow:0 6px 0 #c99d00;font-size:30px;font-weight:700;cursor:pointer}
+.order-car.chosen{opacity:.3;transform:scale(.85)}
+.order-slot{min-width:62px;min-height:62px;border:4px dashed var(--blue);border-radius:16px;background:#fff;display:grid;place-items:center;font-size:30px;font-weight:700}
+.carriage-choice{align-items:flex-end}
+.carriage{border:0;background:linear-gradient(#ff6868,var(--red));color:white;border-radius:18px 18px 10px 10px;padding:10px;min-width:100px;min-height:82px;font-size:25px;font-weight:700;box-shadow:0 8px 0 #9f2e2e;position:relative}
+.carriage:after{content:"⚫  ⚫";position:absolute;bottom:-16px;left:0;right:0;font-size:17px}
+.passenger-scene{display:flex;flex-direction:column;gap:10px;align-items:center}
+.passenger-row{font-size:clamp(34px,10vw,55px);background:#eefaff;border-radius:20px;padding:10px;min-width:80%}
+.endless-badge{background:linear-gradient(135deg,var(--purple),var(--blue));color:white;border-radius:18px;padding:10px 14px;text-align:center;font-weight:700}
+.mini-submit{margin-top:8px}
+
+/* ===== PEMBETULAN SUSUN ATUR STESEN BENTUK ===== */
+.question.shape-question{justify-content:flex-start;gap:10px;overflow:visible}
+.question.shape-question h2{margin:2px 0 8px;position:relative;z-index:2}
+.question.shape-question .visual{width:100%;display:flex;justify-content:center;align-items:center;overflow:visible}
+.question.shape-question .shape-stage{width:100%;display:grid;grid-template-columns:repeat(2,minmax(90px,130px));justify-content:center;align-items:center;gap:12px 18px;margin:4px auto 0;padding:4px}
+.question.shape-question .shape-stage>div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.question.shape-question .shape-art{width:72px;height:72px;display:flex;align-items:center;justify-content:center;font-size:58px;line-height:1;margin:0 auto;filter:drop-shadow(0 4px 2px #0002)}
+.question.shape-question .shape-stage small,.question.shape-question .shape-stage b{font-size:14px;line-height:1.15;margin-top:5px;white-space:normal;text-align:center}
+@media(max-width:380px){
+ .question.shape-question .shape-stage{gap:8px 10px;grid-template-columns:repeat(2,minmax(78px,110px))}
+ .question.shape-question .shape-art{width:58px;height:58px;font-size:48px}
+ .question.shape-question .shape-stage small,.question.shape-question .shape-stage b{font-size:12px}
+}
+@media(min-width:700px){.answers{grid-template-columns:repeat(4,1fr)}.screen{padding-left:30px;padding-right:30px}}
+</style>
+</head>
+<body>
+<section id="splash" class="screen sky active center">
+ <div class="cloud c1">☁️</div><div class="cloud c2">☁️</div>
+ <div class="logo"><div class="train">🚂</div><h1>MATH <span>TRAIN</span><br>ADVENTURE</h1><div class="tag">Naik Kereta Api, Jawab Matematik! 🌟</div></div>
+ <button class="btn primary wide" onclick="enterApp()">🚂 MULA</button>
+</section>
+
+<section id="profile" class="screen sky center">
+ <div class="profile-wrap card"><h1 class="title">Siapa Pemandu Hari Ini?</h1>
+ <input id="playerName" class="name-input" maxlength="15" placeholder="Nama panggilan">
+ <div id="avatarGrid" class="avatars"></div>
+ <button class="btn green wide" onclick="saveProfile()">JOM NAIK KERETA API! 🚂</button></div>
+</section>
+
+<section id="menu" class="screen sky">
+ <div class="topbar"><div class="pill"><span id="menuAvatar">🐼</span> <b id="menuName">Pemain</b></div><div><button class="iconbtn" onclick="toggleMusic()">🎵</button> <button class="iconbtn" onclick="toggleSfx()">🔊</button></div></div>
+ <div class="menu-panel">
+  <h1 class="title">🚂 Math Train Adventure</h1>
+  <div class="stats"><div class="stat">⭐<b id="totalStars">0</b><small>Bintang</small></div><div class="stat">🏆<b id="highScore">0</b><small>Skor</small></div><div class="stat">🎮<b id="gamesPlayed">0</b><small>Main</small></div></div>
+  <button class="btn primary" onclick="startAdventure()">🚂 MULA PENGEMBARAAN</button>
+  <button class="btn blue" onclick="openMap()">🗺️ PILIH STESEN</button>
+  <button class="btn purple" onclick="openLeaderboard()">🏆 PAPAN JUARA</button>
+  <button class="btn green" onclick="openCollection()">🚂 KOLEKSI KERETA API</button>
+  <button class="btn orange" onclick="startEndless()">♾️ ENDLESS JOURNEY</button>
+  <button class="btn orange" onclick="confirmReset()">🔄 RESET PROGRESS</button>
+ </div>
+ <div class="cloud c1">☁️</div>
+</section>
+
+<section id="map" class="screen sky">
+ <div class="topbar"><button class="iconbtn" onclick="showScreen('menu')">←</button><h2>🗺️ Peta Pengembaraan</h2><span></span></div>
+ <div id="stationList" class="map"></div>
+</section>
+
+<section id="game" class="screen game-bg">
+ <div class="hud">
+  <div class="pill"><span id="gameAvatar">🐼</span> <span id="gameName"></span></div>
+  <div><div class="pill" style="text-align:center">⭐ <span id="gameScore">0</span> · ❤️ <span id="hearts">3</span> · <span id="qCount">1/8</span></div><div class="progress"><div id="progressFill"></div></div></div>
+  <button class="iconbtn" onclick="pauseGame()">⏸️</button>
+ </div>
+ <div class="game-main">
+  <div id="modeBanner" class="mode-banner">🚉 MOD STESEN</div><div class="journey"><div id="journeyScenery" class="journey-scenery">🌳 🌼 🏠 🌳 ⛰️ 🌻 🏡 🌳</div><div id="journeyTrain" class="journey-train">🚂</div></div>
+  <div class="conductor"><div class="mascot">👨‍✈️</div><div id="speech" class="speech">Jom jawab!</div></div>
+  <div class="card question"><button class="iconbtn" style="align-self:flex-end" onclick="speakQuestion()" aria-label="Baca soalan">🔊</button><h2 id="prompt"></h2><div id="visual" class="visual"></div></div>
+  <div id="answers" class="answers"></div>
+ </div>
+</section>
+
+<section id="reward" class="screen sky center">
+ <div class="card reward wide"><h1>🎉 STESEN SELESAI!</h1><div id="rewardStars" class="big-stars">⭐⭐⭐</div><h2 id="rewardTitle">Hebat!</h2><p id="rewardStats"></p><h2 id="badge"></h2><button class="btn primary wide" onclick="continueJourney()">🚂 TERUSKAN</button><button class="btn blue wide" onclick="showScreen('menu')">🏠 MENU</button></div>
+</section>
+
+<div id="pauseModal" class="modal"><div class="card"><h1>⏸️ PAUSE</h1><button class="btn green" onclick="resumeGame()">▶️ SAMBUNG</button><button class="btn orange" onclick="restartStation()">🔄 ULANG STESEN</button><button class="btn blue" onclick="exitToMenu()">🏠 MENU UTAMA</button><button class="btn purple" onclick="toggleMusic()">🎵 MUZIK ON/OFF</button><button class="btn primary" onclick="toggleSfx()">🔊 BUNYI ON/OFF</button></div></div>
+<div id="leaderModal" class="modal"><div class="card"><h1>🏆 PAPAN JUARA</h1><div id="leaderList" class="leader-list"></div><button class="btn blue" onclick="closeModal('leaderModal')">TUTUP</button></div></div>
+<div id="collectionModal" class="modal"><div class="card"><h1>🚂 Koleksi Kereta Api</h1><p>Kumpul bintang untuk membuka kereta api baharu!</p><div id="collectionGrid" class="collection-grid"></div><button class="btn blue" onclick="closeModal('collectionModal')">TUTUP</button></div></div>
+<div id="toast" class="toast"></div><div id="sync" class="sync">💾 Lokal</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyC3hzD3YQ_gsMj3hlhgh6XwDnmHmD5Rj2c",authDomain:"preschool-76b21.firebaseapp.com",databaseURL:"https://preschool-76b21-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"preschool-76b21",storageBucket:"preschool-76b21.firebasestorage.app",messagingSenderId:"932243185210",appId:"1:932243185210:web:1d3e2cc24fbe0fb3d85f03"};
+const AVATARS=['🐼','🐰','🦁','🐱','🐻','🦖','🤖','🧑‍🚀'];
+const STATIONS=[
+ {name:'Stesen Nombor',icon:'🔢',type:'number',badge:'🔢 Raja Nombor'},
+ {name:'Stesen Kira Objek',icon:'🍎',type:'count',badge:'🍎 Pakar Mengira'},
+ {name:'Stesen Tambah',icon:'➕',type:'add',badge:'➕ Hero Tambah'},
+ {name:'Stesen Tolak',icon:'➖',type:'subtract',badge:'➖ Juara Tolak'},
+ {name:'Stesen Bentuk',icon:'🔺',type:'shape',badge:'🔺 Master Bentuk'},
+ {name:'Stesen Saiz',icon:'📏',type:'compare',badge:'📏 Pakar Saiz'},
+ {name:'Stesen Pola',icon:'🔁',type:'pattern',badge:'🔁 Raja Pola'},
+ {name:'Stesen Juara',icon:'🏆',type:'mixed',badge:'🚂 Super Conductor'}
+];
+const TRAINS=[
+ {name:'Classic Express',emoji:'🚂',need:0},
+ {name:'Blue Express',emoji:'🚆',need:10},
+ {name:'Dino Train',emoji:'🦖🚃',need:25},
+ {name:'Rocket Train',emoji:'🚀',need:50}
+];
+const BIOMES=[
+ {name:'Sunny Farm',scene:'🌳 🌼 🏠 🌳 🐄 🌻 🏡 🌳'},
+ {name:'Candy Town',scene:'🍭 🍬 🏠 🍩 🍭 🧁 🏰 🍬'},
+ {name:'Dino Jungle',scene:'🌴 🦕 🌿 🌋 🌴 🦖 🌿 🌴'},
+ {name:'Ocean Bridge',scene:'🌊 🐳 🐠 🌊 🐬 🐟 🌊 🐙'},
+ {name:'Space Station',scene:'⭐ 🪐 🌙 🚀 ⭐ 🛸 🌎 ⭐'},
+ {name:'Rainbow City',scene:'🌈 🏙️ ⭐ 🏠 🌈 🎡 🏰 ⭐'}
+];
+const praise=['Hebat! 🌟','Pandainya! 🎉','Syabas! 🚂','Betul! ⭐','Bagus sekali! 🥳'];
+const encourage=['Cuba lagi! 💪','Hampir betul! 🌈','Kamu boleh! ⭐','Jom cuba sekali lagi! 🚂'];
+let selectedAvatar='🐼',db=null,uid=null,audioCtx=null,musicTimer=null,nextTimer=null;
+let player=loadLocal()||{name:'',avatar:'🐼',selectedTrain:0,highScore:0,totalStars:0,gamesPlayed:0,correct:0,wrong:0,bestStreak:0,unlocked:0,difficulty:1,badges:[],stationScores:{}};
+let state={station:0,q:0,totalQ:8,score:0,correct:0,wrong:0,streak:0,bestStreak:0,hearts:3,answerLocked:false,history:[],lastCorrectIndex:-1,firstTry:true,endless:false,level:1,interaction:'choice',miniData:null};
+
+function loadLocal(){try{return JSON.parse(localStorage.getItem('mta_player'))}catch(e){return null}}
+function saveLocal(){localStorage.setItem('mta_player',JSON.stringify(player))}
+function showScreen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
+function enterApp(){unlockAudio();playSFX('whistle');if(player.name){updateMenu();showScreen('menu')}else showScreen('profile')}
+function initAvatars(){avatarGrid.innerHTML='';AVATARS.forEach(a=>{let b=document.createElement('button');b.className='avatar'+(a===selectedAvatar?' selected':'');b.textContent=a;b.onclick=()=>{selectedAvatar=a;document.querySelectorAll('.avatar').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');playSFX('click')};avatarGrid.appendChild(b)})}
+function saveProfile(){let n=playerName.value.trim();if(!n){toast('Masukkan nama dulu 😊');return}player.name=n;player.avatar=selectedAvatar;savePlayerData();updateMenu();showScreen('menu');playSFX('success')}
+function updateMenu(){menuAvatar.textContent=player.avatar;menuName.textContent=player.name;totalStars.textContent=player.totalStars||0;highScore.textContent=player.highScore||0;gamesPlayed.textContent=player.gamesPlayed||0}
+function openMap(){renderMap();showScreen('map')}
+function renderMap(){stationList.innerHTML='';STATIONS.forEach((s,i)=>{let unlocked=i<=(player.unlocked||0),score=(player.stationScores||{})[i]||0;b=document.createElement('button');b.className='station'+(unlocked?'':' locked');b.innerHTML=`<span class="emoji">${unlocked?s.icon:'🔒'}</span><span class="station-info"><b>${s.name}</b><small>${unlocked?'Skor terbaik: '+score:'Belum dibuka'}</small></span><span>${unlocked?'▶️':''}</span>`;if(unlocked)b.onclick=()=>startStation(i);stationList.appendChild(b)})}
+function startAdventure(){startStation(Math.min(player.unlocked||0,STATIONS.length-1))}
+function clearGameTimers(){clearTimeout(nextTimer)}
+function resetGameState(i,endless=false){clearGameTimers();state={station:i,q:0,totalQ:endless?999999:8,score:0,correct:0,wrong:0,streak:0,bestStreak:0,hearts:3,answerLocked:false,history:[],lastCorrectIndex:-1,firstTry:true,endless:endless,level:1,interaction:'choice',miniData:null}}
+function startStation(i){resetGameState(i,false);showScreen('game');gameAvatar.textContent=player.avatar;gameName.textContent=player.name;let biome=BIOMES[i%BIOMES.length];journeyScenery.textContent=biome.scene;journeyTrain.textContent=TRAINS[player.selectedTrain||0].emoji;modeBanner.textContent='🚉 '+STATIONS[i].name;speech.textContent='Tiba di '+STATIONS[i].name+' · '+biome.name+'! 🚂';playSFX('station');nextTimer=setTimeout(nextQuestion,700)}
+function startEndless(){resetGameState(7,true);showScreen('game');gameAvatar.textContent=player.avatar;gameName.textContent=player.name;journeyScenery.textContent=BIOMES[0].scene;journeyTrain.textContent=TRAINS[player.selectedTrain||0].emoji;modeBanner.textContent='♾️ ENDLESS JOURNEY · LEVEL 1';speech.textContent='Perjalanan tanpa penghujung bermula! 🚂';playSFX('station');nextTimer=setTimeout(nextQuestion,700)}
+function nextQuestion(){if(!state.endless&&state.q>=state.totalQ){completeStation();return}state.answerLocked=false;state.firstTry=true;state.q++;if(state.endless){state.level=Math.floor((state.q-1)/10)+1;player.difficulty=Math.min(3,Math.max(player.difficulty||1,Math.ceil(state.level/2)));let biome=BIOMES[Math.floor((state.q-1)/10)%BIOMES.length];journeyScenery.textContent=biome.scene;modeBanner.textContent='♾️ ENDLESS JOURNEY · LEVEL '+state.level+' · '+biome.name}updateHUD();let q=generateUniqueQuestion();renderQuestion(q)}
+function updateHUD(){gameScore.textContent=state.score;hearts.textContent=state.hearts;qCount.textContent=state.endless?`#${state.q} · Lv.${state.level}`:`${Math.min(state.q,state.totalQ)}/${state.totalQ}`;let pct=state.endless?((state.q-1)%10)/10*100:((state.q-1)/state.totalQ*100);progressFill.style.width=pct+'%';if(window.journeyTrain)journeyTrain.style.left=(4+(pct/100)*76)+'%'}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function opts(correct,min=0,max=20){let s=new Set([correct]);while(s.size<4){let v=Math.max(min,Math.min(max,correct+rand(-3,3)));if(v!==correct)s.add(v);if(s.size<4&&max-min<4)s.add(rand(min,max))}return shuffle([...s])}
+function generateUniqueQuestion(){let q,tries=0;do{q=generateQuestion();tries++}while(state.history.includes(q.sig)&&tries<30);state.history.push(q.sig);if(state.history.length>20)state.history.shift();return q}
+function makeObjectHTML(icon,n,cross=0){let out='<div class="object-grid">';for(let i=0;i<n;i++)out+=`<span class="object-card ${i>=n-cross?'crossed':''}" style="animation-delay:${i*.035}s">${icon}</span>`;return out+'</div>'}
+function makeGroupHTML(icon,n){return `<div class="group-box">${Array(n).fill(`<span class="object-card">${icon}</span>`).join('')}</div>`}
+function generateQuestion(){let type=STATIONS[state.station].type;if(type==='mixed')type=['number','count','add','subtract','shape','compare','pattern'][rand(0,6)];let max=player.difficulty>=3?20:player.difficulty===2?10:5;
+ if(type==='number'){let kind=rand(0,7),n=rand(2,Math.max(5,max-2)),c,p,html;
+  if(kind===0){c=n;p=`Pilih nombor ${n}`;html=`<div class="scene"><div class="number-card">${n}</div></div>`}
+  else if(kind===1){c=n+1;p=`Nombor selepas ${n} ialah?`;html=`<div class="scene"><div class="number-card">${n}</div><div class="operator">➡️</div><div class="number-card">?</div></div>`}
+  else if(kind===2){c=n-1;p=`Nombor sebelum ${n} ialah?`;html=`<div class="scene"><div class="number-card">?</div><div class="operator">➡️</div><div class="number-card">${n}</div></div>`}
+  else if(kind===3){let b=n+rand(1,3);c=Math.max(n,b);p='Pilih nombor yang lebih besar';html=`<div class="scene"><div class="number-card">${n}</div><div class="operator">VS</div><div class="number-card">${b}</div></div>`}
+  else if(kind===4){c=n+2;p='Lengkapkan urutan nombor';html=`<div class="scene"><div class="number-card">${n}</div><div class="number-card">${n+1}</div><div class="number-card">?</div><div class="number-card">${n+3}</div></div>`}
+  else if(kind===5){c=n-1;p='Lengkapkan urutan menurun';html=`<div class="scene"><div class="number-card">${n+1}</div><div class="number-card">${n}</div><div class="number-card">?</div><div class="number-card">${n-2}</div></div>`}
+  else if(kind===6){let icon=['🍎','⭐','⚽'][rand(0,2)];c=n;p='Padankan jumlah objek dengan nombor';html=makeObjectHTML(icon,n)}
+  else{let a=n,b=n+1,d=n+3;c=n+2;p='Cari nombor yang hilang';html=`<div class="scene"><div class="number-card">${a}</div><div class="number-card">${b}</div><div class="number-card">?</div><div class="number-card">${d}</div></div>`}
+  return {prompt:p,html,correct:c,options:opts(c,0,20),sig:`n-${kind}-${n}-${c}`}
+ }
+ if(type==='count'){let items=[['🍎','epal'],['🎈','belon'],['⭐','bintang'],['🐟','ikan'],['🚗','kereta'],['🌸','bunga'],['⚽','bola'],['🦆','itik'],['🍦','ais krim'],['🍌','pisang'],['🦋','kupu-kupu'],['🚀','roket']],it=items[rand(0,items.length-1)],n=rand(1,Math.min(10,max));return {prompt:`Berapa jumlah ${it[1]}?`,html:makeObjectHTML(it[0],n),correct:n,options:opts(n,0,10),sig:`c-${it[0]}-${n}`}}
+ if(type==='add'){let icons=['🍎','⭐','🐟','⚽','🍓'],ic=icons[rand(0,icons.length-1)],lim=Math.min(10,max),a=rand(1,Math.max(1,lim-1)),b=rand(1,Math.max(1,lim-a)),c=a+b;return {prompt:'Kira jumlah semuanya',html:`<div class="math-group">${makeGroupHTML(ic,a)}<span class="operator">＋</span>${makeGroupHTML(ic,b)}<span class="operator">＝ ?</span></div>`,correct:c,options:opts(c,0,10),sig:`a-${ic}-${a}-${b}`}}
+ if(type==='subtract'){let icons=['🍎','🍓','🐟','⚽','🦆'],ic=icons[rand(0,icons.length-1)],lim=Math.min(10,max),a=rand(2,lim),b=rand(1,a-1),c=a-b;return {prompt:`${b} diambil. Berapa yang tinggal?`,html:makeObjectHTML(ic,a,b),correct:c,options:opts(c,0,10),sig:`s-${ic}-${a}-${b}`}}
+ if(type==='shape'){
+  let shapes=[
+   {symbol:'●',name:'Bulatan',sides:0,corners:0,color:'#ff4b4b'},
+   {symbol:'▲',name:'Segi Tiga',sides:3,corners:3,color:'#ffd52a'},
+   {symbol:'■',name:'Segi Empat Sama',sides:4,corners:4,color:'#168cff'},
+   {symbol:'★',name:'Bintang',sides:10,corners:10,color:'#8757ff'},
+   {symbol:'♥',name:'Hati',sides:null,corners:0,color:'#ff65ae'}
+  ];
+  let kind=rand(0,2), target, promptText, instruction, correct, options, display;
+  if(kind===0){
+   target=shapes[rand(0,shapes.length-1)];
+   promptText=`Yang manakah ${target.name}?`;
+   instruction=`Tekan simbol ${target.name} pada pilihan jawapan di bawah.`;
+   correct=target.symbol;
+   options=shuffle(shapes.map(x=>x.symbol)).slice(0,4);
+   if(!options.includes(correct))options[0]=correct;
+   display=`<div class="shape-stage">${shuffle([...shapes]).map(x=>`<div style="text-align:center"><span class="shape-art" style="color:${x.color}">${x.symbol}</span><small style="display:block">${x.name}</small></div>`).join('')}</div>`;
+  }else if(kind===1){
+   let eligible=shapes.filter(x=>x.sides!==null&&x.sides<=4);
+   target=eligible[rand(0,eligible.length-1)];
+   promptText=`Berapa sisi pada ${target.name}?`;
+   instruction=`Lihat bentuk ${target.name}, kemudian kira sisi lurusnya.`;
+   correct=target.sides;
+   options=opts(correct,0,6);
+   display=`<div class="shape-stage"><div style="text-align:center"><span class="shape-art" style="color:${target.color}">${target.symbol}</span><b style="display:block;font-size:22px">${target.name}</b></div></div>`;
+  }else{
+   target=shapes[0];
+   promptText='Bentuk manakah tidak mempunyai bucu?';
+   instruction='Cari bentuk yang bulat dan tidak mempunyai sudut atau bucu.';
+   correct='●';
+   options=shuffle(['●','▲','■','★']);
+   display=`<div class="shape-stage">${['●','▲','■','★'].map(sym=>{let x=shapes.find(z=>z.symbol===sym);return `<div style="text-align:center"><span class="shape-art" style="color:${x.color}">${x.symbol}</span><small style="display:block">${x.name}</small></div>`}).join('')}</div>`;
+  }
+  return {prompt:promptText,instruction,html:display,correct,options:shuffle(options),sig:`sh-${kind}-${target?target.name:'nobucu'}-${correct}`}
+ }
+ if(type==='compare'){let icons=['🐘','🐭','🌳','🌱','🚂','🚗'],pair=rand(0,2)*2,a=rand(2,5),b=rand(7,10),askBig=Math.random()<.5,correct=askBig?b:a;return {prompt:askBig?'Pilih nombor yang lebih besar':'Pilih nombor yang lebih kecil',html:`<div class="compare-wrap"><div class="compare-item"><span>${icons[pair]}</span><span class="compare-label">${a}</span></div><span class="operator">VS</span><div class="compare-item"><span>${icons[pair+1]}</span><span class="compare-label">${b}</span></div></div>`,correct,options:shuffle([a,b,Math.max(0,a-1),b+1]),sig:`cmp-${askBig}-${a}-${b}-${pair}`}}
+ let pats=[['🔴','🔵'],['⭐','🌙'],['🐱','🐶'],['🍎','🍌'],['🚗','🚀','🚲']],p=pats[rand(0,pats.length-1)],seq=[];for(let i=0;i<5;i++)seq.push(p[i%p.length]);let c=p[5%p.length],pool=shuffle([...new Set([...p,'🌟','🟢','🐼','🔶'])]).slice(0,4);if(!pool.includes(c))pool[0]=c;return {prompt:'Apakah objek seterusnya?',html:`<div class="pattern-strip">${seq.map((x,i)=>`<span class="pattern-cell" style="animation-delay:${i*.08}s">${x}</span>`).join('')}<span class="mystery-cell">?</span></div>`,correct:c,options:shuffle(pool),sig:`p-${p.join('')}-${seq.join('')}`}
+}
+function chooseInteraction(q){
+ let type=STATIONS[state.station].type;
+ if(state.endless) type=['number','count','add','subtract','shape','compare','pattern'][rand(0,6)];
+ let roll=Math.random();
+ if(type==='count' && roll<.42)return 'dragCount';
+ if(type==='number' && roll<.35)return 'orderTrain';
+ if((type==='add'||type==='subtract'||type==='compare') && roll<.32)return 'carriageChoice';
+ if(state.endless && roll<.22)return ['dragCount','orderTrain','carriageChoice'][rand(0,2)];
+ return 'choice';
+}
+function renderQuestion(q){
+ state.current=q;state.interaction=chooseInteraction(q);prompt.textContent=q.prompt;visual.innerHTML=q.html||'';answers.innerHTML='';document.querySelector('.question').classList.toggle('shape-question',String(q.sig||'').startsWith('sh-'));
+ if(state.interaction==='dragCount'){renderDragCount(q)}
+ else if(state.interaction==='orderTrain'){renderOrderTrain(q)}
+ else if(state.interaction==='carriageChoice'){renderCarriageChoice(q)}
+ else renderChoice(q);
+ speech.textContent=q.instruction||(state.interaction==='choice'?'Lihat soalan, kemudian pilih jawapan yang betul. 🤗':'Gunakan jari kamu untuk selesaikan aktiviti ini. 👆');
+ setTimeout(()=>speakQuestion(),250)
+}
+function renderChoice(q){
+ let options=shuffle([...q.options]),unique=[];for(const v of options)if(!unique.some(x=>String(x)===String(v)))unique.push(v);
+ while(unique.length<4){let v=rand(0,10);if(!unique.some(x=>String(x)===String(v)))unique.push(v)}
+ shuffle(unique).slice(0,4).forEach(v=>{let b=document.createElement('button');b.className='answer';b.textContent=v;b.onclick=()=>checkAnswer(v,b);answers.appendChild(b)})
+}
+function renderDragCount(q){
+ let target=Number(q.correct);if(!Number.isFinite(target)||target<1||target>10){state.interaction='choice';renderChoice(q);return}
+ prompt.textContent=`Seret ${target} objek ke dalam gerabak`;
+ let icon=['🍎','⭐','⚽','🍓','🧸'][rand(0,4)],bankCount=Math.min(12,target+rand(2,4));
+ visual.innerHTML=`<div class="mini-instruction">👆 Seret objek ke gerabak</div><div id="dragBank" class="drag-bank"></div><div style="font-size:30px">⬇️</div><div id="dropZone" class="drop-zone"></div>`;
+ answers.innerHTML='<button class="btn green wide mini-submit" onclick="submitDragCount()">✅ SEMAK JAWAPAN</button>';
+ let bank=document.getElementById('dragBank'),zone=document.getElementById('dropZone');state.miniData={target,count:0,icon};
+ for(let i=0;i<bankCount;i++){let el=document.createElement('span');el.className='draggable-item';el.textContent=icon;el.draggable=true;el.dataset.id='d'+i;wireDrag(el);bank.appendChild(el)}
+ wireDropZone(zone)
+}
+function wireDrag(el){
+ el.addEventListener('dragstart',e=>{el.classList.add('dragging');e.dataTransfer.setData('text/plain',el.dataset.id)});
+ el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+ el.addEventListener('click',()=>moveDragItem(el));
+ let sx=0,sy=0;el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ el.addEventListener('touchend',e=>{let t=e.changedTouches[0],zone=document.getElementById('dropZone'),r=zone.getBoundingClientRect();if(t.clientX>=r.left&&t.clientX<=r.right&&t.clientY>=r.top&&t.clientY<=r.bottom)moveDragItem(el)},{passive:true})
+}
+function wireDropZone(zone){zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('over')});zone.addEventListener('dragleave',()=>zone.classList.remove('over'));zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('over');let el=document.querySelector(`[data-id="${e.dataTransfer.getData('text/plain')}"]`);if(el)moveDragItem(el)})}
+function moveDragItem(el){if(el.parentElement.id==='dropZone')return;let zone=document.getElementById('dropZone');el.className='placed';el.draggable=false;zone.appendChild(el);state.miniData.count++;playSFX('click')}
+function submitDragCount(){if(state.answerLocked)return;let fake=document.querySelector('.mini-submit');checkAnswer(state.miniData.count,fake)}
+function renderOrderTrain(q){
+ let start=rand(1,Math.min(12,Math.max(4,(player.difficulty||1)*4))),nums=[start,start+1,start+2,start+3],shuffled=shuffle([...nums]);state.miniData={target:nums.join(','),chosen:[]};state.current.correct=state.miniData.target;
+ prompt.textContent='Susun gerabak dari nombor kecil ke besar';
+ visual.innerHTML=`<div class="mini-instruction">Tekan gerabak mengikut urutan</div><div id="orderSource" class="order-track"></div><div style="font-size:28px">⬇️</div><div id="orderSlots" class="order-track">${nums.map(()=>'<span class="order-slot">?</span>').join('')}</div>`;
+ answers.innerHTML='<button class="btn orange wide" onclick="resetOrder()">🔄 SUSUN SEMULA</button>';
+ let src=document.getElementById('orderSource');shuffled.forEach(n=>{let b=document.createElement('button');b.className='order-car';b.textContent=n;b.onclick=()=>pickOrder(n,b);src.appendChild(b)})
+}
+function pickOrder(n,b){if(b.classList.contains('chosen')||state.answerLocked)return;b.classList.add('chosen');state.miniData.chosen.push(n);let slots=document.querySelectorAll('.order-slot');slots[state.miniData.chosen.length-1].textContent=n;playSFX('click');if(state.miniData.chosen.length===4){let val=state.miniData.chosen.join(',');checkAnswer(val,b)}}
+function resetOrder(){if(state.answerLocked)return;state.miniData.chosen=[];document.querySelectorAll('.order-car').forEach(x=>x.classList.remove('chosen'));document.querySelectorAll('.order-slot').forEach(x=>x.textContent='?')}
+function renderCarriageChoice(q){
+ let options=shuffle([...q.options]),unique=[];for(const v of options)if(!unique.some(x=>String(x)===String(v)))unique.push(v);while(unique.length<3){let v=rand(0,12);if(!unique.includes(v))unique.push(v)}
+ visual.innerHTML=(q.html||'')+`<div class="mini-instruction">Pilih gerabak jawapan yang betul</div><div id="carriageChoices" class="carriage-choice"></div>`;
+ answers.innerHTML='';let wrap=document.getElementById('carriageChoices');shuffle(unique).slice(0,3).forEach(v=>{let b=document.createElement('button');b.className='carriage';b.innerHTML=`🚃<br>${v}`;b.onclick=()=>checkAnswer(v,b);wrap.appendChild(b)})
+}
+function checkAnswer(v,btn){if(state.answerLocked)return;if(String(v)===String(state.current.correct)){state.answerLocked=true;btn.classList.add('correct');let gain=10+(state.firstTry?5:0);state.streak++;if(state.streak===3)gain+=10;if(state.streak===5)gain+=20;state.score+=gain;state.correct++;state.bestStreak=Math.max(state.bestStreak,state.streak);if(state.endless&&state.q%10===0){gain+=25;state.score+=25;toast('🎉 LEVEL '+state.level+' SELESAI! Bonus +25')}speech.textContent=praise[rand(0,praise.length-1)];playSFX('success');confetti();updateHUD();nextTimer=setTimeout(nextQuestion,900)}else{state.firstTry=false;state.wrong++;state.streak=0;state.hearts=Math.max(0,state.hearts-1);btn.classList.add('wrong');setTimeout(()=>btn.classList.remove('wrong'),400);speech.textContent=encourage[rand(0,encourage.length-1)];playSFX('wrong');updateHUD();if(state.hearts===0){if(state.endless){state.answerLocked=true;toast('🏁 Endless Journey tamat! Skor: '+state.score);saveEndlessScore();nextTimer=setTimeout(()=>{updateMenu();showScreen('menu')},1800)}else{state.hearts=3;toast('❤️ Tenaga kereta api diisi semula!')}}}
+}
+function saveEndlessScore(){player.endlessHigh=Math.max(player.endlessHigh||0,state.score);player.gamesPlayed=(player.gamesPlayed||0)+1;player.highScore=Math.max(player.highScore||0,state.score);savePlayerData()}
+function completeStation(){clearGameTimers();progressFill.style.width='100%';let acc=Math.round(state.correct/state.totalQ*100),stars=acc>=90?3:acc>=70?2:acc>=50?1:0;player.gamesPlayed=(player.gamesPlayed||0)+1;player.totalStars=(player.totalStars||0)+stars;player.correct=(player.correct||0)+state.correct;player.wrong=(player.wrong||0)+state.wrong;player.bestStreak=Math.max(player.bestStreak||0,state.bestStreak);player.highScore=Math.max(player.highScore||0,state.score);player.stationScores=player.stationScores||{};player.stationScores[state.station]=Math.max(player.stationScores[state.station]||0,state.score);if(stars>0)player.unlocked=Math.max(player.unlocked||0,Math.min(STATIONS.length-1,state.station+1));if(acc>=80)player.difficulty=Math.min(3,(player.difficulty||1)+1);else if(acc<50)player.difficulty=Math.max(1,(player.difficulty||1)-1);player.badges=player.badges||[];if(stars>=2&&!player.badges.includes(STATIONS[state.station].badge))player.badges.push(STATIONS[state.station].badge);savePlayerData();rewardStars.textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);rewardTitle.textContent=acc>=90?'Luar Biasa! 🚂':acc>=70?'Hebat! 🌟':'Bagus! Cuba lagi untuk lebih bintang!';rewardStats.textContent=`Skor ${state.score} · Betul ${state.correct}/${state.totalQ} · Ketepatan ${acc}% · Combo ${state.bestStreak}`;badge.textContent=stars>=2?'🏅 '+STATIONS[state.station].badge:'';showScreen('reward');playSFX('level');confetti()}
+function continueJourney(){let n=Math.min(STATIONS.length-1,state.station+1);if(state.station===STATIONS.length-1){updateMenu();showScreen('menu')}else startStation(n)}
+function pauseGame(){clearGameTimers();pauseModal.classList.add('open')}
+function resumeGame(){pauseModal.classList.remove('open')}
+function restartStation(){pauseModal.classList.remove('open');startStation(state.station)}
+function exitToMenu(){pauseModal.classList.remove('open');clearGameTimers();updateMenu();showScreen('menu')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function confirmReset(){if(confirm('Reset semua progress permainan?')){let keep={name:player.name,avatar:player.avatar};player={...keep,highScore:0,totalStars:0,gamesPlayed:0,correct:0,wrong:0,bestStreak:0,unlocked:0,difficulty:1,badges:[],stationScores:{}};savePlayerData();updateMenu();toast('Progress telah direset')}}
+async function openLeaderboard(){leaderModal.classList.add('open');leaderList.innerHTML='<p>Memuatkan... 🚂</p>';let rows=[];try{if(db){let snap=await db.ref('leaderboard').orderByChild('highScore').limitToLast(10).once('value');snap.forEach(x=>rows.push({...x.val(),uid:x.key}));rows.reverse()}}catch(e){}if(!rows.length)rows=[{name:player.name,avatar:player.avatar,highScore:player.highScore,stars:player.totalStars,uid:uid}];leaderList.innerHTML='';rows.forEach((r,i)=>{let d=document.createElement('div');d.className='leader-row'+(r.uid===uid?' me':'');d.innerHTML=`<b>#${i+1}</b><span style="font-size:28px">${r.avatar||'🚂'}</span><b>${escapeHtml(r.name||'Pemain')}</b><span>🏆 ${r.highScore||0}<br>⭐ ${r.stars||0}</span>`;leaderList.appendChild(d)})}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function openCollection(){collectionGrid.innerHTML='';TRAINS.forEach((t,i)=>{let unlocked=(player.totalStars||0)>=t.need,d=document.createElement('button');d.className='train-card '+(unlocked?'':'locked')+((player.selectedTrain||0)===i?' selected':'');d.innerHTML=`<span class="train-emoji">${t.emoji}</span><b>${t.name}</b><small style="display:block">${unlocked?'Dibuka!':'Perlu ⭐ '+t.need}</small>`;if(unlocked)d.onclick=()=>{player.selectedTrain=i;savePlayerData();openCollection();playSFX('station');toast(t.name+' dipilih! 🚂')};collectionGrid.appendChild(d)});collectionModal.classList.add('open')}
+function speakQuestion(){if(!('speechSynthesis' in window)){toast('Suara tidak disokong pada peranti ini');return}speechSynthesis.cancel();let spoken=state.current?.instruction?`${state.current.prompt}. ${state.current.instruction}`:(state.current?.prompt||prompt.textContent);let u=new SpeechSynthesisUtterance(spoken);u.lang='ms-MY';u.rate=.82;u.pitch=1.1;speechSynthesis.speak(u)}
+async function initFirebase(){try{firebase.initializeApp(firebaseConfig);db=firebase.database();let auth=firebase.auth();let cred=await auth.signInAnonymously();uid=cred.user.uid;sync.textContent='☁️ Tersambung';let snap=await db.ref('players/'+uid).once('value');if(snap.exists()&&!player.name){player={...player,...snap.val()};saveLocal()}if(player.name)savePlayerData()}catch(e){sync.textContent='💾 Mod Lokal';db=null}}
+async function savePlayerData(){saveLocal();if(!db||!uid)return;try{await db.ref('players/'+uid).set(player);await db.ref('leaderboard/'+uid).set({name:player.name,avatar:player.avatar,highScore:player.highScore||0,stars:player.totalStars||0});sync.textContent='☁️ Disimpan'}catch(e){sync.textContent='💾 Lokal'}}
+function unlockAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();startMusic()}
+function tone(freq,dur,type='sine',vol=.08,delay=0){if(!audioCtx)return;let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime+delay);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+delay+dur);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+delay);o.stop(audioCtx.currentTime+delay+dur)}
+function playSFX(k){if(localStorage.getItem('mta_sfx')==='off')return;unlockAudio();if(k==='success'){tone(523,.18);tone(659,.18,'sine',.08,.12);tone(784,.25,'sine',.08,.24)}else if(k==='wrong'){tone(220,.18,'triangle');tone(180,.22,'triangle',.06,.12)}else if(k==='whistle'){tone(700,.35,'sine',.06);tone(900,.5,'sine',.05,.2)}else if(k==='station'||k==='level'){[392,523,659,784].forEach((f,i)=>tone(f,.25,'sine',.06,i*.12))}else tone(440,.08)}
+function startMusic(){if(localStorage.getItem('mta_music')==='off'||musicTimer||!audioCtx)return;let notes=[262,330,392,330,294,349,440,349],i=0;musicTimer=setInterval(()=>{tone(notes[i++%notes.length],.25,'triangle',.018)},420)}
+function toggleMusic(){let off=localStorage.getItem('mta_music')==='off';localStorage.setItem('mta_music',off?'on':'off');if(off){unlockAudio();startMusic();toast('🎵 Muzik ON')}else{clearInterval(musicTimer);musicTimer=null;toast('🔇 Muzik OFF')}}
+function toggleSfx(){let off=localStorage.getItem('mta_sfx')==='off';localStorage.setItem('mta_sfx',off?'on':'off');toast(off?'🔊 Bunyi ON':'🔇 Bunyi OFF')}
+function confetti(){let colors=['#ffd52a','#ff4b4b','#168cff','#35c96f','#8757ff','#ff65ae'];for(let i=0;i<35;i++){let d=document.createElement('i');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=colors[rand(0,colors.length-1)];d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+initAvatars();initFirebase();if(player.name)updateMenu();
+</script>
+</body>
+</html>
