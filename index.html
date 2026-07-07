@@ -279,7 +279,45 @@ function generateQuestion(){let type=STATIONS[state.station].type;if(type==='mix
   }
   return {prompt:promptText,instruction,html:display,correct,options:shuffle(options),sig:`sh-${kind}-${target?target.name:'nobucu'}-${correct}`}
  }
- if(type==='compare'){let icons=['🐘','🐭','🌳','🌱','🚂','🚗'],pair=rand(0,2)*2,a=rand(2,5),b=rand(7,10),askBig=Math.random()<.5,correct=askBig?b:a;return {prompt:askBig?'Pilih nombor yang lebih besar':'Pilih nombor yang lebih kecil',html:`<div class="compare-wrap"><div class="compare-item"><span>${icons[pair]}</span><span class="compare-label">${a}</span></div><span class="operator">VS</span><div class="compare-item"><span>${icons[pair+1]}</span><span class="compare-label">${b}</span></div></div>`,correct,options:shuffle([a,b,Math.max(0,a-1),b+1]),sig:`cmp-${askBig}-${a}-${b}-${pair}`}}
+ if(type==='compare'){
+  let icons=['🐘','🐭','🌳','🌱','🚂','🚗'],
+      pair=rand(0,2)*2,
+      a=rand(2,7),
+      b;
+  do{b=rand(2,10)}while(b===a);
+
+  let askBig=Math.random()<.5,
+      correct=askBig?Math.max(a,b):Math.min(a,b),
+      promptText=askBig
+        ?`Antara ${a} dan ${b}, yang mana lebih besar?`
+        :`Antara ${a} dan ${b}, yang mana lebih kecil?`,
+      instruction=askBig
+        ?`Bandingkan nombor ${a} dengan ${b}. Pilih nombor yang nilainya lebih besar.`
+        :`Bandingkan nombor ${a} dengan ${b}. Pilih nombor yang nilainya lebih kecil.`;
+
+  // Bina pilihan secara selamat: jawapan betul WAJIB ada.
+  let optionSet=new Set([a,b]);
+  let guard=0;
+  while(optionSet.size<4 && guard<50){
+    guard++;
+    let candidate=correct+rand(-3,3);
+    if(candidate>=0 && candidate<=20)optionSet.add(candidate);
+  }
+  while(optionSet.size<4)optionSet.add(optionSet.size+11);
+
+  return {
+    prompt:promptText,
+    instruction,
+    html:`<div class="compare-wrap">
+      <div class="compare-item"><span>${icons[pair]}</span><span class="compare-label">${a}</span></div>
+      <span class="operator">VS</span>
+      <div class="compare-item"><span>${icons[pair+1]}</span><span class="compare-label">${b}</span></div>
+    </div>`,
+    correct,
+    options:shuffle([...optionSet]),
+    sig:`cmp-${askBig}-${a}-${b}-${pair}`
+  }
+ }
  let pats=[['🔴','🔵'],['⭐','🌙'],['🐱','🐶'],['🍎','🍌'],['🚗','🚀','🚲']],p=pats[rand(0,pats.length-1)],seq=[];for(let i=0;i<5;i++)seq.push(p[i%p.length]);let c=p[5%p.length],pool=shuffle([...new Set([...p,'🌟','🟢','🐼','🔶'])]).slice(0,4);if(!pool.includes(c))pool[0]=c;return {prompt:'Apakah objek seterusnya?',html:`<div class="pattern-strip">${seq.map((x,i)=>`<span class="pattern-cell" style="animation-delay:${i*.08}s">${x}</span>`).join('')}<span class="mystery-cell">?</span></div>`,correct:c,options:shuffle(pool),sig:`p-${p.join('')}-${seq.join('')}`}
 }
 function chooseInteraction(q){
@@ -352,10 +390,29 @@ function renderOrderTrain(q){
 function pickOrder(n,b){if(b.classList.contains('chosen')||state.answerLocked)return;b.classList.add('chosen');state.miniData.chosen.push(n);let slots=document.querySelectorAll('.order-slot');slots[state.miniData.chosen.length-1].textContent=n;playSFX('click');if(state.miniData.chosen.length===4){let val=state.miniData.chosen.join(',');checkAnswer(val,b)}}
 function resetOrder(){if(state.answerLocked)return;state.miniData.chosen=[];document.querySelectorAll('.order-car').forEach(x=>x.classList.remove('chosen'));document.querySelectorAll('.order-slot').forEach(x=>x.textContent='?')}
 function renderCarriageChoice(q){
- let options=shuffle([...q.options]),unique=[];for(const v of options)if(!unique.some(x=>String(x)===String(v)))unique.push(v);while(unique.length<3){let v=rand(0,12);if(!unique.includes(v))unique.push(v)}
- q.instruction='Lihat soalan dan gambar, kemudian pilih gerabak yang mempunyai jawapan betul.';
+ let unique=[];
+ for(const v of q.options){
+  if(!unique.some(x=>String(x)===String(v)))unique.push(v);
+ }
+ // Jawapan betul mesti sentiasa dimasukkan sebelum 3 pilihan dipaparkan.
+ let correct=q.correct;
+ let distractors=shuffle(unique.filter(v=>String(v)!==String(correct))).slice(0,2);
+ while(distractors.length<2){
+  let v=rand(0,12);
+  if(String(v)!==String(correct)&&!distractors.some(x=>String(x)===String(v)))distractors.push(v);
+ }
+ let displayOptions=shuffle([correct,...distractors]);
+ q.instruction=q.instruction||'Lihat soalan dan gambar, kemudian pilih gerabak yang mempunyai jawapan betul.';
  visual.innerHTML=(q.html||'')+`<div class="mini-instruction">Pilih gerabak jawapan yang betul</div><div id="carriageChoices" class="carriage-choice"></div>`;
- answers.innerHTML='';let wrap=document.getElementById('carriageChoices');shuffle(unique).slice(0,3).forEach(v=>{let b=document.createElement('button');b.className='carriage';b.innerHTML=`🚃<br>${v}`;b.onclick=()=>checkAnswer(v,b);wrap.appendChild(b)})
+ answers.innerHTML='';
+ let wrap=document.getElementById('carriageChoices');
+ displayOptions.forEach(v=>{
+  let b=document.createElement('button');
+  b.className='carriage';
+  b.innerHTML=`🚃<br>${v}`;
+  b.onclick=()=>checkAnswer(v,b);
+  wrap.appendChild(b)
+ })
 }
 function checkAnswer(v,btn){if(state.answerLocked)return;if(String(v)===String(state.current.correct)){state.answerLocked=true;btn.classList.add('correct');let gain=10+(state.firstTry?5:0);state.streak++;if(state.streak===3)gain+=10;if(state.streak===5)gain+=20;state.score+=gain;state.correct++;state.bestStreak=Math.max(state.bestStreak,state.streak);if(state.endless&&state.q%10===0){gain+=25;state.score+=25;toast('🎉 LEVEL '+state.level+' SELESAI! Bonus +25')}speech.textContent=praise[rand(0,praise.length-1)];playSFX('success');confetti();updateHUD();nextTimer=setTimeout(nextQuestion,900)}else{state.firstTry=false;state.wrong++;state.streak=0;state.hearts=Math.max(0,state.hearts-1);btn.classList.add('wrong');setTimeout(()=>btn.classList.remove('wrong'),400);speech.textContent=encourage[rand(0,encourage.length-1)];playSFX('wrong');updateHUD();if(state.hearts===0){if(state.endless){state.answerLocked=true;toast('🏁 Endless Journey tamat! Skor: '+state.score);saveEndlessScore();nextTimer=setTimeout(()=>{updateMenu();showScreen('menu')},1800)}else{state.hearts=3;toast('❤️ Tenaga kereta api diisi semula!')}}}
 }
