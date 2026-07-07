@@ -183,7 +183,7 @@ const BIOMES=[
 ];
 const praise=['Hebat! 🌟','Pandainya! 🎉','Syabas! 🚂','Betul! ⭐','Bagus sekali! 🥳'];
 const encourage=['Cuba lagi! 💪','Hampir betul! 🌈','Kamu boleh! ⭐','Jom cuba sekali lagi! 🚂'];
-let selectedAvatar='🐼',db=null,uid=null,audioCtx=null,musicTimer=null,nextTimer=null;
+let selectedAvatar='🐼',db=null,uid=null,audioCtx=null,musicTimer=null,nextTimer=null,malayFemaleVoice=null;
 let player=loadLocal()||{name:'',avatar:'🐼',selectedTrain:0,highScore:0,totalStars:0,gamesPlayed:0,correct:0,wrong:0,bestStreak:0,unlocked:0,difficulty:1,badges:[],stationScores:{}};
 let state={station:0,q:0,totalQ:8,score:0,correct:0,wrong:0,streak:0,bestStreak:0,hearts:3,answerLocked:false,history:[],lastCorrectIndex:-1,firstTry:true,endless:false,level:1,interaction:'choice',miniData:null};
 
@@ -202,12 +202,12 @@ function clearGameTimers(){clearTimeout(nextTimer)}
 function resetGameState(i,endless=false){clearGameTimers();state={station:i,q:0,totalQ:endless?999999:8,score:0,correct:0,wrong:0,streak:0,bestStreak:0,hearts:3,answerLocked:false,history:[],lastCorrectIndex:-1,firstTry:true,endless:endless,level:1,interaction:'choice',miniData:null}}
 function startStation(i){resetGameState(i,false);showScreen('game');gameAvatar.textContent=player.avatar;gameName.textContent=player.name;let biome=BIOMES[i%BIOMES.length];journeyScenery.textContent=biome.scene;journeyTrain.textContent=TRAINS[player.selectedTrain||0].emoji;modeBanner.textContent='🚉 '+STATIONS[i].name;speech.textContent='Tiba di '+STATIONS[i].name+' · '+biome.name+'! 🚂';playSFX('station');nextTimer=setTimeout(nextQuestion,700)}
 function startEndless(){resetGameState(7,true);showScreen('game');gameAvatar.textContent=player.avatar;gameName.textContent=player.name;journeyScenery.textContent=BIOMES[0].scene;journeyTrain.textContent=TRAINS[player.selectedTrain||0].emoji;modeBanner.textContent='♾️ ENDLESS JOURNEY · LEVEL 1';speech.textContent='Perjalanan tanpa penghujung bermula! 🚂';playSFX('station');nextTimer=setTimeout(nextQuestion,700)}
-function nextQuestion(){if(!state.endless&&state.q>=state.totalQ){completeStation();return}state.answerLocked=false;state.firstTry=true;state.q++;if(state.endless){state.level=Math.floor((state.q-1)/10)+1;player.difficulty=Math.min(3,Math.max(player.difficulty||1,Math.ceil(state.level/2)));let biome=BIOMES[Math.floor((state.q-1)/10)%BIOMES.length];journeyScenery.textContent=biome.scene;modeBanner.textContent='♾️ ENDLESS JOURNEY · LEVEL '+state.level+' · '+biome.name}updateHUD();let q=generateUniqueQuestion();renderQuestion(q)}
+function nextQuestion(){if('speechSynthesis' in window)speechSynthesis.cancel();if(!state.endless&&state.q>=state.totalQ){completeStation();return}state.answerLocked=false;state.firstTry=true;state.q++;if(state.endless){state.level=Math.floor((state.q-1)/10)+1;player.difficulty=Math.min(3,Math.max(player.difficulty||1,Math.ceil(state.level/2)));let biome=BIOMES[Math.floor((state.q-1)/10)%BIOMES.length];journeyScenery.textContent=biome.scene;modeBanner.textContent='♾️ ENDLESS JOURNEY · LEVEL '+state.level+' · '+biome.name}updateHUD();let q=generateUniqueQuestion();renderQuestion(q)}
 function updateHUD(){gameScore.textContent=state.score;hearts.textContent=state.hearts;qCount.textContent=state.endless?`#${state.q} · Lv.${state.level}`:`${Math.min(state.q,state.totalQ)}/${state.totalQ}`;let pct=state.endless?((state.q-1)%10)/10*100:((state.q-1)/state.totalQ*100);progressFill.style.width=pct+'%';if(window.journeyTrain)journeyTrain.style.left=(4+(pct/100)*76)+'%'}
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function opts(correct,min=0,max=20){let s=new Set([correct]);while(s.size<4){let v=Math.max(min,Math.min(max,correct+rand(-3,3)));if(v!==correct)s.add(v);if(s.size<4&&max-min<4)s.add(rand(min,max))}return shuffle([...s])}
-function generateUniqueQuestion(){let q,tries=0;do{q=generateQuestion();tries++}while(state.history.includes(q.sig)&&tries<30);state.history.push(q.sig);if(state.history.length>20)state.history.shift();return q}
+function generateUniqueQuestion(){let q,tries=0;do{q=generateQuestion();tries++}while(state.history.includes(q.sig)&&tries<30);if(!q.questionType){let sig=String(q.sig||'');q.questionType=sig.startsWith('c-')?'count':sig.startsWith('n-')?'number':sig.startsWith('a-')?'add':sig.startsWith('s-')?'subtract':sig.startsWith('sh-')?'shape':sig.startsWith('cmp-')?'compare':sig.startsWith('p-')?'pattern':STATIONS[state.station].type}state.history.push(q.sig);if(state.history.length>20)state.history.shift();return q}
 function makeObjectHTML(icon,n,cross=0){let out='<div class="object-grid">';for(let i=0;i<n;i++)out+=`<span class="object-card ${i>=n-cross?'crossed':''}" style="animation-delay:${i*.035}s">${icon}</span>`;return out+'</div>'}
 function makeGroupHTML(icon,n){return `<div class="group-box">${Array(n).fill(`<span class="object-card">${icon}</span>`).join('')}</div>`}
 function generateQuestion(){let type=STATIONS[state.station].type;if(type==='mixed')type=['number','count','add','subtract','shape','compare','pattern'][rand(0,6)];let max=player.difficulty>=3?20:player.difficulty===2?10:5;
@@ -222,7 +222,26 @@ function generateQuestion(){let type=STATIONS[state.station].type;if(type==='mix
   else{let a=n,b=n+1,d=n+3;c=n+2;p='Cari nombor yang hilang';html=`<div class="scene"><div class="number-card">${a}</div><div class="number-card">${b}</div><div class="number-card">?</div><div class="number-card">${d}</div></div>`}
   return {prompt:p,html,correct:c,options:opts(c,0,20),sig:`n-${kind}-${n}-${c}`}
  }
- if(type==='count'){let items=[['🍎','epal'],['🎈','belon'],['⭐','bintang'],['🐟','ikan'],['🚗','kereta'],['🌸','bunga'],['⚽','bola'],['🦆','itik'],['🍦','ais krim'],['🍌','pisang'],['🦋','kupu-kupu'],['🚀','roket']],it=items[rand(0,items.length-1)],n=rand(1,Math.min(10,max));return {prompt:`Berapa jumlah ${it[1]}?`,html:makeObjectHTML(it[0],n),correct:n,options:opts(n,0,10),sig:`c-${it[0]}-${n}`}}
+ if(type==='count'){
+  const items=[
+   {icon:'🍎',name:'epal'},{icon:'🎈',name:'belon'},{icon:'⭐',name:'bintang'},
+   {icon:'🐟',name:'ikan'},{icon:'🚗',name:'kereta'},{icon:'🌸',name:'bunga'},
+   {icon:'⚽',name:'bola'},{icon:'🦆',name:'itik'},{icon:'🍦',name:'ais krim'},
+   {icon:'🍌',name:'pisang'},{icon:'🦋',name:'kupu-kupu'},{icon:'🚀',name:'roket'},
+   {icon:'🧸',name:'beruang mainan'}
+  ];
+  let item=items[rand(0,items.length-1)],n=rand(1,Math.min(10,max));
+  return {
+   prompt:`Berapa jumlah ${item.name}?`,
+   instruction:`Kira semua ${item.name} yang kamu nampak, kemudian pilih jawapan yang betul.`,
+   html:makeObjectHTML(item.icon,n),
+   correct:n,
+   options:opts(n,0,10),
+   objectIcon:item.icon,
+   objectName:item.name,
+   sig:`c-${item.icon}-${n}`
+  }
+ }
  if(type==='add'){let icons=['🍎','⭐','🐟','⚽','🍓'],ic=icons[rand(0,icons.length-1)],lim=Math.min(10,max),a=rand(1,Math.max(1,lim-1)),b=rand(1,Math.max(1,lim-a)),c=a+b;return {prompt:'Kira jumlah semuanya',html:`<div class="math-group">${makeGroupHTML(ic,a)}<span class="operator">＋</span>${makeGroupHTML(ic,b)}<span class="operator">＝ ?</span></div>`,correct:c,options:opts(c,0,10),sig:`a-${ic}-${a}-${b}`}}
  if(type==='subtract'){let icons=['🍎','🍓','🐟','⚽','🦆'],ic=icons[rand(0,icons.length-1)],lim=Math.min(10,max),a=rand(2,lim),b=rand(1,a-1),c=a-b;return {prompt:`${b} diambil. Berapa yang tinggal?`,html:makeObjectHTML(ic,a,b),correct:c,options:opts(c,0,10),sig:`s-${ic}-${a}-${b}`}}
  if(type==='shape'){
@@ -264,8 +283,7 @@ function generateQuestion(){let type=STATIONS[state.station].type;if(type==='mix
  let pats=[['🔴','🔵'],['⭐','🌙'],['🐱','🐶'],['🍎','🍌'],['🚗','🚀','🚲']],p=pats[rand(0,pats.length-1)],seq=[];for(let i=0;i<5;i++)seq.push(p[i%p.length]);let c=p[5%p.length],pool=shuffle([...new Set([...p,'🌟','🟢','🐼','🔶'])]).slice(0,4);if(!pool.includes(c))pool[0]=c;return {prompt:'Apakah objek seterusnya?',html:`<div class="pattern-strip">${seq.map((x,i)=>`<span class="pattern-cell" style="animation-delay:${i*.08}s">${x}</span>`).join('')}<span class="mystery-cell">?</span></div>`,correct:c,options:shuffle(pool),sig:`p-${p.join('')}-${seq.join('')}`}
 }
 function chooseInteraction(q){
- let type=STATIONS[state.station].type;
- if(state.endless) type=['number','count','add','subtract','shape','compare','pattern'][rand(0,6)];
+ let type=q.questionType||STATIONS[state.station].type;
  let roll=Math.random();
  if(type==='count' && roll<.42)return 'dragCount';
  if(type==='number' && roll<.35)return 'orderTrain';
@@ -288,13 +306,28 @@ function renderChoice(q){
  shuffle(unique).slice(0,4).forEach(v=>{let b=document.createElement('button');b.className='answer';b.textContent=v;b.onclick=()=>checkAnswer(v,b);answers.appendChild(b)})
 }
 function renderDragCount(q){
- let target=Number(q.correct);if(!Number.isFinite(target)||target<1||target>10){state.interaction='choice';renderChoice(q);return}
- prompt.textContent=`Seret ${target} objek ke dalam gerabak`;
- let icon=['🍎','⭐','⚽','🍓','🧸'][rand(0,4)],bankCount=Math.min(12,target+rand(2,4));
- visual.innerHTML=`<div class="mini-instruction">👆 Seret objek ke gerabak</div><div id="dragBank" class="drag-bank"></div><div style="font-size:30px">⬇️</div><div id="dropZone" class="drop-zone"></div>`;
+ let target=Number(q.correct);
+ if(!Number.isFinite(target)||target<1||target>10||!q.objectIcon||!q.objectName){
+  state.interaction='choice';
+  prompt.textContent=q.prompt;
+  visual.innerHTML=q.html||'';
+  speech.textContent=q.instruction||'Kira objek dan pilih jawapan yang betul.';
+  renderChoice(q);
+  return
+ }
+ let icon=q.objectIcon,name=q.objectName,bankCount=Math.min(12,target+rand(2,4));
+ prompt.textContent=`Seret ${target} ${name} ke dalam gerabak`;
+ q.prompt=`Seret ${target} ${name} ke dalam gerabak`;
+ q.instruction=`Seret tepat ${target} ${name} ke dalam gerabak, kemudian tekan Semak Jawapan.`;
+ visual.innerHTML=`<div class="mini-instruction">👆 Seret ${target} ${name} ke gerabak</div><div id="dragBank" class="drag-bank"></div><div style="font-size:30px">⬇️</div><div id="dropZone" class="drop-zone"></div>`;
  answers.innerHTML='<button class="btn green wide mini-submit" onclick="submitDragCount()">✅ SEMAK JAWAPAN</button>';
- let bank=document.getElementById('dragBank'),zone=document.getElementById('dropZone');state.miniData={target,count:0,icon};
- for(let i=0;i<bankCount;i++){let el=document.createElement('span');el.className='draggable-item';el.textContent=icon;el.draggable=true;el.dataset.id='d'+i;wireDrag(el);bank.appendChild(el)}
+ let bank=document.getElementById('dragBank'),zone=document.getElementById('dropZone');
+ state.miniData={target,count:0,icon,name};
+ for(let i=0;i<bankCount;i++){
+  let el=document.createElement('span');
+  el.className='draggable-item';el.textContent=icon;el.draggable=true;el.dataset.id='d'+i;
+  wireDrag(el);bank.appendChild(el)
+ }
  wireDropZone(zone)
 }
 function wireDrag(el){
@@ -310,6 +343,8 @@ function submitDragCount(){if(state.answerLocked)return;let fake=document.queryS
 function renderOrderTrain(q){
  let start=rand(1,Math.min(12,Math.max(4,(player.difficulty||1)*4))),nums=[start,start+1,start+2,start+3],shuffled=shuffle([...nums]);state.miniData={target:nums.join(','),chosen:[]};state.current.correct=state.miniData.target;
  prompt.textContent='Susun gerabak dari nombor kecil ke besar';
+ q.prompt='Susun gerabak dari nombor kecil ke besar';
+ q.instruction='Tekan gerabak mengikut urutan, bermula dengan nombor paling kecil hingga nombor paling besar.';
  visual.innerHTML=`<div class="mini-instruction">Tekan gerabak mengikut urutan</div><div id="orderSource" class="order-track"></div><div style="font-size:28px">⬇️</div><div id="orderSlots" class="order-track">${nums.map(()=>'<span class="order-slot">?</span>').join('')}</div>`;
  answers.innerHTML='<button class="btn orange wide" onclick="resetOrder()">🔄 SUSUN SEMULA</button>';
  let src=document.getElementById('orderSource');shuffled.forEach(n=>{let b=document.createElement('button');b.className='order-car';b.textContent=n;b.onclick=()=>pickOrder(n,b);src.appendChild(b)})
@@ -318,6 +353,7 @@ function pickOrder(n,b){if(b.classList.contains('chosen')||state.answerLocked)re
 function resetOrder(){if(state.answerLocked)return;state.miniData.chosen=[];document.querySelectorAll('.order-car').forEach(x=>x.classList.remove('chosen'));document.querySelectorAll('.order-slot').forEach(x=>x.textContent='?')}
 function renderCarriageChoice(q){
  let options=shuffle([...q.options]),unique=[];for(const v of options)if(!unique.some(x=>String(x)===String(v)))unique.push(v);while(unique.length<3){let v=rand(0,12);if(!unique.includes(v))unique.push(v)}
+ q.instruction='Lihat soalan dan gambar, kemudian pilih gerabak yang mempunyai jawapan betul.';
  visual.innerHTML=(q.html||'')+`<div class="mini-instruction">Pilih gerabak jawapan yang betul</div><div id="carriageChoices" class="carriage-choice"></div>`;
  answers.innerHTML='';let wrap=document.getElementById('carriageChoices');shuffle(unique).slice(0,3).forEach(v=>{let b=document.createElement('button');b.className='carriage';b.innerHTML=`🚃<br>${v}`;b.onclick=()=>checkAnswer(v,b);wrap.appendChild(b)})
 }
@@ -335,7 +371,75 @@ function confirmReset(){if(confirm('Reset semua progress permainan?')){let keep=
 async function openLeaderboard(){leaderModal.classList.add('open');leaderList.innerHTML='<p>Memuatkan... 🚂</p>';let rows=[];try{if(db){let snap=await db.ref('leaderboard').orderByChild('highScore').limitToLast(10).once('value');snap.forEach(x=>rows.push({...x.val(),uid:x.key}));rows.reverse()}}catch(e){}if(!rows.length)rows=[{name:player.name,avatar:player.avatar,highScore:player.highScore,stars:player.totalStars,uid:uid}];leaderList.innerHTML='';rows.forEach((r,i)=>{let d=document.createElement('div');d.className='leader-row'+(r.uid===uid?' me':'');d.innerHTML=`<b>#${i+1}</b><span style="font-size:28px">${r.avatar||'🚂'}</span><b>${escapeHtml(r.name||'Pemain')}</b><span>🏆 ${r.highScore||0}<br>⭐ ${r.stars||0}</span>`;leaderList.appendChild(d)})}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function openCollection(){collectionGrid.innerHTML='';TRAINS.forEach((t,i)=>{let unlocked=(player.totalStars||0)>=t.need,d=document.createElement('button');d.className='train-card '+(unlocked?'':'locked')+((player.selectedTrain||0)===i?' selected':'');d.innerHTML=`<span class="train-emoji">${t.emoji}</span><b>${t.name}</b><small style="display:block">${unlocked?'Dibuka!':'Perlu ⭐ '+t.need}</small>`;if(unlocked)d.onclick=()=>{player.selectedTrain=i;savePlayerData();openCollection();playSFX('station');toast(t.name+' dipilih! 🚂')};collectionGrid.appendChild(d)});collectionModal.classList.add('open')}
-function speakQuestion(){if(!('speechSynthesis' in window)){toast('Suara tidak disokong pada peranti ini');return}speechSynthesis.cancel();let spoken=state.current?.instruction?`${state.current.prompt}. ${state.current.instruction}`:(state.current?.prompt||prompt.textContent);let u=new SpeechSynthesisUtterance(spoken);u.lang='ms-MY';u.rate=.82;u.pitch=1.1;speechSynthesis.speak(u)}
+function getMalayFemaleVoice(){
+ if(!('speechSynthesis' in window))return null;
+ let voices=speechSynthesis.getVoices();
+ if(!voices.length)return null;
+
+ // Utamakan suara Bahasa Melayu yang biasanya perempuan berdasarkan nama enjin/peranti.
+ const femaleHints=['female','wanita','zira','yasmin','salmah','siti','nurul','amira','aisyah','farah','samantha','google bahasa melayu'];
+ const maleHints=['male','lelaki','rizwan','osman','daniel'];
+
+ let malay=voices.filter(v=>{
+  let lang=(v.lang||'').toLowerCase();
+  let name=(v.name||'').toLowerCase();
+  return lang==='ms-my'||lang.startsWith('ms')||name.includes('malay')||name.includes('bahasa melayu');
+ });
+
+ let preferred=malay.find(v=>{
+  let name=(v.name||'').toLowerCase();
+  return femaleHints.some(h=>name.includes(h))&&!maleHints.some(h=>name.includes(h));
+ });
+
+ if(!preferred){
+  preferred=malay.find(v=>{
+   let name=(v.name||'').toLowerCase();
+   return !maleHints.some(h=>name.includes(h));
+  });
+ }
+
+ if(!preferred){
+  preferred=voices.find(v=>{
+   let lang=(v.lang||'').toLowerCase(),name=(v.name||'').toLowerCase();
+   return (lang.startsWith('id')||lang.startsWith('en-my')||lang.startsWith('en-sg')) &&
+          femaleHints.some(h=>name.includes(h));
+  });
+ }
+
+ return preferred||malay[0]||null;
+}
+
+function initMalayVoice(){
+ if(!('speechSynthesis' in window))return;
+ malayFemaleVoice=getMalayFemaleVoice();
+ speechSynthesis.onvoiceschanged=()=>{
+  malayFemaleVoice=getMalayFemaleVoice();
+ };
+}
+
+function speakQuestion(){
+ if(!('speechSynthesis' in window)){
+  toast('Suara tidak disokong pada peranti ini');
+  return;
+ }
+ speechSynthesis.cancel();
+
+ let spoken=state.current?.instruction
+  ?`${state.current.prompt}. ${state.current.instruction}`
+  :(state.current?.prompt||prompt.textContent);
+
+ let u=new SpeechSynthesisUtterance(spoken);
+ u.lang='ms-MY';
+ u.rate=.78;
+ u.pitch=1.18;
+ u.volume=1;
+
+ malayFemaleVoice=malayFemaleVoice||getMalayFemaleVoice();
+ if(malayFemaleVoice)u.voice=malayFemaleVoice;
+
+ speechSynthesis.speak(u);
+}
+
 async function initFirebase(){try{firebase.initializeApp(firebaseConfig);db=firebase.database();let auth=firebase.auth();let cred=await auth.signInAnonymously();uid=cred.user.uid;sync.textContent='☁️ Tersambung';let snap=await db.ref('players/'+uid).once('value');if(snap.exists()&&!player.name){player={...player,...snap.val()};saveLocal()}if(player.name)savePlayerData()}catch(e){sync.textContent='💾 Mod Lokal';db=null}}
 async function savePlayerData(){saveLocal();if(!db||!uid)return;try{await db.ref('players/'+uid).set(player);await db.ref('leaderboard/'+uid).set({name:player.name,avatar:player.avatar,highScore:player.highScore||0,stars:player.totalStars||0});sync.textContent='☁️ Disimpan'}catch(e){sync.textContent='💾 Lokal'}}
 function unlockAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();startMusic()}
@@ -345,7 +449,7 @@ function startMusic(){if(localStorage.getItem('mta_music')==='off'||musicTimer||
 function toggleMusic(){let off=localStorage.getItem('mta_music')==='off';localStorage.setItem('mta_music',off?'on':'off');if(off){unlockAudio();startMusic();toast('🎵 Muzik ON')}else{clearInterval(musicTimer);musicTimer=null;toast('🔇 Muzik OFF')}}
 function toggleSfx(){let off=localStorage.getItem('mta_sfx')==='off';localStorage.setItem('mta_sfx',off?'on':'off');toast(off?'🔊 Bunyi ON':'🔇 Bunyi OFF')}
 function confetti(){let colors=['#ffd52a','#ff4b4b','#168cff','#35c96f','#8757ff','#ff65ae'];for(let i=0;i<35;i++){let d=document.createElement('i');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=colors[rand(0,colors.length-1)];d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
-initAvatars();initFirebase();if(player.name)updateMenu();
+initAvatars();initMalayVoice();initFirebase();if(player.name)updateMenu();
 </script>
 </body>
 </html>
